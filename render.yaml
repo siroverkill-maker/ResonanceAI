@@ -1,0 +1,30 @@
+databases:
+  - name: resonance-db
+    databaseName: resonance
+    user: ai  # Render will override this with a generated user, but set it for consistency
+    plan: free  # Upgrade to paid (e.g., starter) for production to avoid sleep after inactivity
+    ipAllowList: []  # Private network only; no external access needed since API connects internally
+
+services:
+  - type: redis
+    name: resonance-redis
+    plan: free  # Upgrade for production
+    ipAllowList: []  # Private; blocks external access
+
+  - type: web
+    name: resonance-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main  # Or your default branch
+    plan: free  # Free for testing; upgrade for more resources/traffic
+    numInstances: 1
+    healthCheckPath: /health  # Uses your /health endpoint to check if the service is up
+    envVars:
+      DATABASE_URL:
+        fromDatabase:
+          name: resonance-db
+          property: connectionString
+      REDIS_URL:
+        fromService:
+          name: resonance-redis
+          property: connectionString
